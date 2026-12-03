@@ -2796,6 +2796,332 @@ var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function ld(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
 function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+/* ===================== Grade 2-3 language skills (added) ===================== */
+function ngWr(list,why){return list.map(function(x){return [x,why]})}
+function ngLast(w){return w.charAt(w.length-1)}
+function ngPick(pool,not,n){return shuf(pool.filter(function(x){return not.indexOf(x)<0})).slice(0,n)}
+function ngEsEnd(w){var m=w.match(/(ch|sh|ss|zz|s|x|z)$/);return m?m[1]:''}
+function ngPlural(w){return ngEsEnd(w)?w+'es':w+'s'}
+
+/* ---------- 1. Plural noun spelling ---------- */
+var NG_ES=['bus','box','dish','watch','fox','glass','wish','lunch','brush','church','bench','dress','peach','class','kiss','match','bush','branch','beach','sandwich','patch','tax','buzz'];
+var NG_VY=['boy','day','key','toy','monkey','donkey','tray','way','guy','cowboy','turkey','valley','birthday','holiday','play','chimney'];
+var NG_CY=['baby','puppy','city','fly','story','berry','penny','lady','party','pony','bunny','family','candy','cherry','daisy','bakery'];
+var NG_PLAIN=['cat','dog','hat','pen','cup','bed','book','tree','ball','car','frog','drum'];
+var NG_IRR=[['tooth','teeth',['tooths','teeths','toothes']],['foot','feet',['foots','feets','footes']],['goose','geese',['gooses','geeses','goosen']],['mouse','mice',['mouses','mices','mouseies']],['child','children',['childs','childrens','childes']],['man','men',['mans','mens','manes']],['woman','women',['womans','womens','womanes']],['sheep','sheep',['sheeps','sheepes','sheepies']],['leaf','leaves',['leafs','leafes','leavs']],['wolf','wolves',['wolfs','wolfes','wolvs']],['knife','knives',['knifes','knifs','knifees']]];
+RS('l_plural','Plural nouns: -s, -es, and -ies','📦',['L.3.1.B','L.2.1.B'],['regular plural','plural spelling','plural nouns','more than one','add -es','regular and irregular plural'],
+'Does the word end in ch, sh, s, x, or z? Add -es. A vowel before the y? Just add -s. A consonant before the y? Change the y to i and add -es.',
+function(UP){var r=Math.random(),w,good,bad,how;
+ if(r<.55){var kind=P(['es','vy','cy']);
+  if(kind==='es'){w=P(NG_ES);good=w+'es';bad=[w+'s',w+'ies',w+'e'];how='“'+w+'” ends in '+ngEsEnd(w)+', so add -es: '+w+' → '+good+'.'}
+  else if(kind==='vy'){w=P(NG_VY);good=w+'s';bad=[w.slice(0,-1)+'ies',w+'es',w+'ies'];how='In “'+w+'” a vowel ('+w.charAt(w.length-2)+') comes before the y, so just add -s: '+w+' → '+good+'.'}
+  else{w=P(NG_CY);good=w.slice(0,-1)+'ies';bad=[w+'s',w+'es',w+'ies'];how='In “'+w+'” a consonant ('+w.charAt(w.length-2)+') comes before the y, so change the y to i and add -es: '+w+' → '+good+'.'}
+  var q=Math.random()<.5?'Which is the correct plural of “'+w+'”?':'One '+w+', two ____.';
+  return O(q,good,how,ngWr(bad,'Not quite. '+how))}
+ if(r<.7){w=P(NG_ES);how='Words that end in ch, sh, s, x, or z add -es. “'+w+'” ends in '+ngEsEnd(w)+': '+w+' → '+w+'es.';
+  return O('Which word needs -es to show more than one?',w,how,ngPick(NG_PLAIN,[],3).map(function(x){return [x,'“'+x+'” just adds -s: '+x+' → '+x+'s.']}))}
+ if(r<.8){w=P(NG_VY);how='A vowel comes before the y in “'+w+'”, so only add -s: '+w+' → '+w+'s.';
+  return O('Which word adds only -s, even though it ends in y?',w,how,ngPick(NG_CY,[],3).map(function(x){return [x,'A consonant comes before the y in “'+x+'”, so change the y to i and add -es: '+x+' → '+x.slice(0,-1)+'ies.']}))}
+ if(r<.9){w=P(NG_CY);how='A consonant comes before the y in “'+w+'”, so change the y to i and add -es: '+w+' → '+w.slice(0,-1)+'ies.';
+  return O('Which word changes the y to i before adding -es?',w,how,ngPick(NG_VY,[],3).map(function(x){return [x,'A vowel comes before the y in “'+x+'”, so just add -s: '+x+' → '+x+'s.']}))}
+ var ir=P(NG_IRR);how='“'+ir[0]+'” is an irregular plural. It changes in a special way, so do not add -s: '+ir[0]+' → '+ir[1]+'.';
+ return O('Which is the correct plural of “'+ir[0]+'”?',ir[1],how,ngWr(ir[2],'Not quite. '+how))});
+
+/* ---------- 2. Singular possessives ---------- */
+var NG_OWN=['Mia','Sam','Ben','Ava','Dad','Max','Nora','Grandma','the dog','the cat','my teacher','the girl','the boy','the baby','our bird','the bear'];
+var NG_THING=['hat','toy','backpack','book','bike','lunch','ball','pencil','bowl','coat','nest','tail','blanket','jacket','dish','paw'];
+var NG_NAMES=['Mia','Sam','Ben','Ava','Max','Nora'];
+var NG_PLS=['The dogs ran to the park.','Two cats slept in the sun.','Ben has three pencils.','The birds sang all morning.','We picked red apples.','My friends came over.','The girls built sandcastles.','Five ducks swam by.'];
+var NG_PFRAME=[['cat','bowl','is empty.'],['bird','nest','is in the tree.'],['girl','backpack','is on the chair.'],['boy','bike','is in the garage.'],['bear','paw','is very big.'],['baby','blanket','is soft.'],['teacher','desk','is by the window.'],['turtle','shell','is hard.'],['pony','mane','is long.'],['rabbit','ears','are floppy.'],['fish','tank','is clean.']];
+var NG_PLN=['dog','cat','bird','fox','bus','bench','duck','frog'];
+RS('l_possess','Singular possessive nouns (’s)','🏷️',['L.3.2.D','L.1.1.B','L.2.2.C'],['singular possessive','possessive noun','forming possessives','apostrophe s','shows ownership','belongs to'],
+'One owner? Add an apostrophe and s (’s). A plain -s at the end means more than one, not ownership. Look for “this” (one) or “these” (more than one).',
+function(UP){var r=Math.random(),o=P(NG_OWN),t=P(NG_THING),ps=o+'’s',how;
+ if(r<.25){how='The '+t+' belongs to '+o+', and there is only one owner, so add ’s: '+ps+' '+t+'.';
+  return O('Which phrase shows that the '+t+' belongs to '+o+'?',ps+' '+t,how,[[o+'s '+t,'Without the apostrophe, the -s only means more than one. '+how],[o+'s’ '+t,'The apostrophe after the s is for more than one owner. '+how],[o+' '+t+'’s','The ’s belongs on the owner, not on the thing. '+how]])}
+ if(r<.4){how='The ’s shows that something belongs to someone. In “'+ps+' '+t+',” the '+t+' belongs to '+o+'.';
+  return O('In “'+ps+' '+t+',” what does the ’s tell us?','that the '+t+' belongs to '+o,how,[['that there is more than one '+o.replace(/^(the|my|our) /,''),'A plain -s shows more than one. The ’s shows ownership.'],['that the '+t+' is broken','The ’s shows who owns something. It does not tell about its condition.'],['that '+o+' wants a new '+t,'The ’s shows who owns something. It does not tell what someone wants.']])}
+ if(r<.7){var f=P(NG_PFRAME),n=f[0],ow=n+'’s';how='“This” points to just one '+n+', and the '+f[1]+' belongs to it, so add ’s: '+ow+'.';
+  return O('Which word fits? “This ____ '+f[1]+' '+f[2]+'”',ow,how,[[n+'s','A plain -s makes more than one. It does not show ownership. '+how],[n+'s’','This form is for more than one owner, but “this” means one. '+how],[n,'The word needs ’s to show that the '+f[1]+' belongs to it. '+how]])}
+ if(r<.82){var n2=P(NG_PLN),pl=ngPlural(n2);how='“These” points to more than one '+n2+'. Nothing is being owned here, so the plural needs only -s'+(ngEsEnd(n2)?'/-es':'')+', with no apostrophe: '+pl+'.';
+  return O('Which word fits? “These ____ are sleeping.”',pl,how,[[n2+'’s','The ’s shows that one '+n2+' owns something. “These” means more than one. '+how],[pl+'’','This form shows ownership by many. Nothing is owned here. '+how],[n2,'“These” needs a plural word. '+how]])}
+ var nm=P(NG_NAMES),sn=nm+'s '+t+' is '+P(['red','new','blue','small','big'])+'.';how='“'+nm+'s '+t+'” shows the '+t+' belongs to '+nm+', so it needs an apostrophe: '+nm+'’s '+t+'.';
+ return O('Which sentence needs an apostrophe to show who owns something?',sn,how,ngPick(NG_PLS,[],3).map(function(x){return [x,'This sentence only tells about more than one thing. The -s shows plural, so no apostrophe is needed.']}))});
+
+/* ---------- 3. is / are (subject-verb agreement) ---------- */
+var NG_SG=['The dog','The fox','My sister','The bus','Our teacher','The cat','A bird','The baby','The box','The girl','The man','The tomato','The dish','The bench','The mouse','The child'];
+var NG_PLU=['The dogs','The foxes','My sisters','The buses','Our teachers','The cats','Two birds','The babies','The boxes','The girls','The men','The tomatoes','The dishes','The benches','The mice','The children'];
+var NG_PRED=['hungry','very heavy','under the table','in the yard','sleeping','here','new','clean','on the shelf'];
+var NG_PRO=[['They','are'],['We','are'],['You','are'],['He','is'],['She','is'],['It','is'],['I','am']];
+var NG_PADJ=['tired','happy','late','kind','quiet','early'];
+RS('l_agree','Matching subjects and verbs: is, are, was, were','⚖️',['L.3.1.F','L.1.1.C'],['subject-verb agreement','subject verb agreement','plural subject','is or are','matching subjects and verbs','agreement'],
+'One thing? Use is (or was). More than one? Use are (or were). A noun that ends in -s or -es, or a word like “mice” or “children,” means more than one.',
+function(UP){var r=Math.random(),i=R(0,NG_SG.length-1),pl=Math.random()<.6,S=pl?NG_PLU[i]:NG_SG[i],pr=P(NG_PRED),past=Math.random()<.3,
+ bi=past?'was':'is',bp=past?'were':'are',v=pl?bp:bi,o=pl?bi:bp,
+ how='The subject “'+S+'” '+(pl?'means more than one (look at the ending or the special plural), so use “'+bp+'.”':'names just one, so use “'+bi+'.”');
+ if(r<.3)return O('Which word fits? “'+S+' ____ '+pr+'.”',v,how,[[o,'Not quite. '+how],[past?'am':'am','“am” is only used with “I.” '+how],[past?'be':'be','“be” does not fit this sentence. '+how]]);
+ if(r<.7)return O('Which sentence has a subject and verb that match?',S+' '+v+' '+pr+'.',how,[[S+' '+o+' '+pr+'.','The verb does not match the subject. '+how],[(pl?NG_SG[i]:NG_PLU[i])+' '+v+' '+pr+'.','The noun and verb do not match. Check whether the subject means one or more than one.'],[S+' '+(past?'am':'am')+' '+pr+'.','“am” is only used with “I.” '+how]]);
+ if(r<.85){var p=P(NG_PRO),pa=P(NG_PADJ),b=p[1];if(past)b=p[0]==='I'?'was':(p[1]==='are'?'were':'was');
+  var all=past?['was','were']:['is','are','am'],ws=all.filter(function(x){return x!==b}),hw='With “'+p[0]+'” use “'+b+'.” '+(p[1]==='are'?'“They,” “we,” and “you” go with “'+(past?'were':'are')+'.”':'“'+p[0]+'” names just one.');
+  return O('Which sentence is correct?',p[0]+' '+b+' '+pa+'.',hw,ws.concat(['be']).slice(0,3).map(function(x){return [p[0]+' '+x+' '+pa+'.','The verb does not match “'+p[0]+'.” '+hw]}))}
+ var goodS=pl?NG_PLU:NG_SG,badS=pl?NG_SG:NG_PLU,w=bi==='is'?'is':'is',g=ngPick(goodS,[],1)[0];
+ var useAre=Math.random()<.5;
+ if(useAre)return O('Which group of words goes with “'+bp+'”?',NG_PLU[i].toLowerCase(),'“'+NG_PLU[i].toLowerCase()+'” means more than one, so it goes with “'+bp+'.”',ngPick(NG_SG,[NG_SG[i]],3).map(function(x){return [x.toLowerCase(),'This names just one, so it goes with “'+bi+'.”']}));
+ return O('Which group of words goes with “'+bi+'”?',NG_SG[i].toLowerCase(),'“'+NG_SG[i].toLowerCase()+'” names just one, so it goes with “'+bi+'.”',ngPick(NG_PLU,[NG_PLU[i]],3).map(function(x){return [x.toLowerCase(),'This means more than one, so it goes with “'+bp+'.”']}))});
+
+/* ---------- 4. Compound sentences: two independent clauses ---------- */
+var NG_INTRO=[['After school','we practiced passing and catching'],['During recess','the kids played tag and kickball'],['At the park','Ella fed the ducks and geese'],['After lunch','Dad washed the dishes and swept the floor'],['In the garden','we planted beans and carrots'],['On Friday','our class sang songs and told jokes'],['At camp','Mia learned to swim and paddle a canoe'],['Before dinner','Leo set the table and poured the milk']];
+var NG_LIST=['We packed apples, bananas, and grapes.','Mom bought milk, eggs, and bread.','Sam likes soccer, tennis, and swimming.','The zoo has lions, tigers, and bears.','Ava drew a cat, a dog, and a fish.','Our room has desks, chairs, and shelves.'];
+function ngCompound(c){return cap(c[0])+', '+c[2]+' '+c[1]+'.'}
+function ngNotCompound(k0){var k=k0||P(['intro','pred','subj','list']);
+ if(k==='intro'){var c=P(NG_INTRO);return {s:cap(c[0])+', '+c[1]+'.',why:'The comma only sets off the opening phrase “'+c[0]+'.” There is just one complete thought, and “and” joins two things, not two complete sentences.'}}
+ if(k==='pred'){var p=P(CPD)[0];return {s:p,why:'One subject does two actions. The part after “and” has no subject of its own, so it cannot stand alone.'}}
+ if(k==='subj'){var a=P(NG_NAMES),b=P(NG_NAMES.filter(function(x){return x!==a}));return {s:a+' and '+b+' '+P(['played tag.','built a fort.','ran home.','drew pictures.']),why:'The subject is two names, but there is only one complete thought.'}}
+ return {s:P(NG_LIST),why:'This is a list. The commas and “and” separate items, but there is only one subject and verb.'}}
+RS('l_compound','Compound sentences: two complete sentences joined','🔗',['L.3.1.I','L.2.1.F'],['compound sentence','independent clause','two independent clauses','two complete sentences','simple and compound','compound and complex'],
+'Cover the joining word. Can BOTH sides stand alone as a complete sentence with their own subject and verb? Then it is compound. A comma and “and” are not enough.',
+function(UP){var r=Math.random(),c=P(CL2),good=ngCompound(c);
+ if(r<.5){var how='Both sides can stand alone: “'+cap(c[0])+'.” and “'+cap(c[1])+'.” The joining word “'+c[2]+'” connects two complete sentences, so this is a compound sentence.',kinds=['intro'].concat(shuf(['pred','subj','list']).slice(0,2)),out=kinds.map(function(k){var x=ngNotCompound(k);return [x.s,x.why]})
+  return O('Which sentence is a compound sentence?',good,how,out)}
+ if(r<.8){var two=Math.random()<.5,s,why;
+  if(two){s=good;why='Both sides can stand alone: “'+cap(c[0])+'.” and “'+cap(c[1])+'.” That makes two complete sentences.'}
+  else{var n=ngNotCompound();s=n.s;why=n.why+' So it has only one complete sentence.'}
+  var ans=two?'Two':'One';
+  return O('How many complete sentences (independent clauses) are inside this sentence? “'+s+'”',ans,why,['One','Two','Three','Zero'].filter(function(x){return x!==ans}).map(function(x){return [x,'Not quite. '+why]}))}
+ return O('What is the best way to check for a compound sentence?','Check that both sides of the joining word could stand alone as complete sentences.','A compound sentence has two independent clauses. Each one has its own subject and verb and could stand alone.',[['Look for a comma and the word “and.”','Many simple sentences have a comma and “and” too, like lists or opening phrases. You have to check for two complete thoughts.'],['Count how many words are in the sentence.','Long sentences can still be simple. Check for two complete thoughts instead.'],['See if the sentence starts with a capital letter.','Every sentence starts with a capital letter, so this does not help.']])});
+
+/* ---------- 5. Abstract nouns ---------- */
+var NG_ABS=['honesty','kindness','bravery','happiness','friendship','courage','freedom','sadness','love','fear','hope','anger','patience','laughter','teamwork','loyalty','pride','wisdom','excitement'];
+var NG_TIME=['afternoon','minutes','morning','weekend','Tuesday','hours','tonight','week'];
+var NG_MEAS=['inches','pounds','dozen','miles','gallon'];
+var NG_TASK=['homework','chores','dinner','vacation'];
+var NG_CONC=['table','dog','pencil','apple','bridge','river','shoe','window'];
+var NG_ADJ=[['honest','honesty','honestly'],['kind','kindness','kindly'],['happy','happiness','happily'],['brave','bravery','bravely'],['sad','sadness','sadly'],['wise','wisdom','wisely'],['strong','strength','strongly'],['proud','pride','proudly'],['loyal','loyalty','loyally'],['patient','patience','patiently'],['free','freedom','freely'],['excited','excitement','excitedly']];
+function ngAbsWhy(x){if(NG_TIME.indexOf(x)>=0||NG_MEAS.indexOf(x)>=0)return '“'+x+'” tells about time or an amount. It does not name a feeling, idea, or quality.';
+ if(NG_TASK.indexOf(x)>=0)return '“'+x+'” names a job or an event, not a feeling, idea, or quality.';return 'You can see and touch a '+x+'. That makes it a concrete noun, not an abstract noun.'}
+RS('l_abstract','Abstract nouns: ideas, feelings, and qualities','💭',['L.3.1.C'],['abstract noun','abstract nouns','names an idea, feeling, or quality','quality noun','use abstract nouns'],
+'An abstract noun names an idea, feeling, or quality, like honesty, courage, or happiness. Time words (afternoon), amounts (inches), and things you can touch are NOT abstract nouns.',
+function(UP){var r=Math.random(),how;
+ if(r<.4){var w=P(NG_ABS),tm=ngPick(NG_TIME.concat(NG_MEAS),[],2),ot=ngPick(NG_CONC.concat(NG_TASK),[],1);how='“'+w+'” names a feeling, idea, or quality. It is not a time, an amount, or something you can touch.';
+  return O('Which word is an abstract noun?',w,how,tm.concat(ot).map(function(x){return [x,ngAbsWhy(x)]}))}
+ if(r<.68){var a=P(NG_ADJ),others=ngPick(NG_ADJ.map(function(x){return x[1]}),[a[1]],1);how='“'+a[1]+'” names the quality of being '+a[0]+'. It is an abstract noun. “'+a[0]+'” describes someone, but “'+a[1]+'” names the quality itself.';
+  return O('Which noun names the quality of being '+a[0]+'?',a[1],how,[[a[0],'“'+a[0]+'” is an adjective that describes someone. It is not the noun.'],[a[2],'“'+a[2]+'” is an adverb. It tells how something is done.'],[others[0],'That noun names a different quality. '+how]])}
+ var w2=P(NG_ABS),t=P(NG_TIME),c=P(NG_CONC),k=P(NG_TASK);how='“'+w2+'” in this sentence names a feeling, idea, or quality, so it is an abstract noun.';
+ return O('Which sentence uses an abstract noun?','The class showed great '+w2+'.',how,[['We met on '+t+'.','“'+t+'” tells about time. It is not a feeling, idea, or quality.'],['The '+c+' sat on the shelf.','A '+c+' is something you can touch. That makes it concrete.'],['I finished my '+k+'.','“'+k+'” names a job or an event, not a feeling, idea, or quality.']])});
+
+/* ---------- 6. The suffix -ness ---------- */
+var NG_NESS=[['kind','kindness','kindly'],['good','goodness','well'],['sad','sadness','sadly'],['dark','darkness','darkly'],['soft','softness','softly'],['weak','weakness','weakly'],['fair','fairness','fairly'],['shy','shyness','shyly'],['loud','loudness','loudly'],['sweet','sweetness','sweetly'],['gentle','gentleness','gently'],['quiet','quietness','quietly'],['bright','brightness','brightly'],['rude','rudeness','rudely'],['smooth','smoothness','smoothly'],['thick','thickness','thickly'],['firm','firmness','firmly'],['happy','happiness','happily'],['lazy','laziness','lazily']];
+var NG_NOT=[['business','Business does not mean “the state of being busy.” It is a word on its own, so -ness is not a suffix here.'],['witness','Witness does not mean “the state of being a wit.” The letters n-e-s-s are not a suffix here.'],['harness','Harness does not mean “the state of being a har.” It has no base word with -ness added.']];
+var NG_YI=[['happy','happiness'],['lazy','laziness'],['silly','silliness'],['lonely','loneliness'],['ready','readiness'],['sleepy','sleepiness'],['messy','messiness'],['grumpy','grumpiness'],['funny','funniness'],['angry','angriness']];
+RS('l_ness','The suffix -ness: the state of being ___','🔤',['L.3.4.B'],['suffix -ness','-ness','state of being','new word formed','meaning of a suffix','affix is added'],
+'-ness means “the state or quality of being ___.” Test it: goodness = being good. If you cannot take off -ness and find a base word that fits, it is not the suffix (business, witness, harness).',
+function(UP){var r=Math.random(),e=P(NG_NESS),how;
+ if(r<.25){how='“'+e[1]+'” is “'+e[0]+'” + -ness. It means “the state of being '+e[0]+'.”';
+  var o=ngPick(NG_NESS.map(function(x){return x[1]}),[e[1]],1)[0];
+  return O('Which word means “the state of being '+e[0]+'”?',e[1],how,[[e[0],'“'+e[0]+'” is the describing word. The noun adds -ness.'],[e[2],'“'+e[2]+'” tells how something is done. It is not the noun for the state of being.'],[o,'That word names a different state. '+how]])}
+ if(r<.55){how='Take off -ness and look for a base word: “'+e[1]+'” = “'+e[0]+'” + -ness, “the state of being '+e[0]+'.” The words “business,” “witness,” and “harness” only end in the same letters.';
+  return O('Which word has the suffix -ness, meaning “the state of being”?',e[1],how,NG_NOT.map(function(x){return [x[0],x[1]]}))}
+ if(r<.78){how='The suffix -ness means “the state or quality of being.” So “'+e[1]+'” means “the state of being '+e[0]+'.”';
+  return O('What does “'+e[1]+'” mean?','the state of being '+e[0],how,[['not '+e[0],'-ness does not mean “not.” '+how],['a person who is '+e[0],'-ness does not mean “a person who.” '+how],['to make something '+e[0],'-ness does not make a verb. '+how]])}
+ var y=P(NG_YI);how='When a word ends in a consonant plus y, change the y to i before adding -ness: '+y[0]+' → '+y[1]+'.';
+ return O('Which is the correct spelling for “the state of being '+y[0]+'”?',y[1],how,ngWr([y[0]+'ness',y[0].slice(0,-1)+'ness',y[0].slice(0,-1)+'ies'],'Not quite. '+how))});
+
+/* ---------- 7. Multiple-meaning words ---------- */
+var NG_MW=[
+['full',[['containing all that is possible','The jar was full, so no more cookies would fit.'],['having eaten enough','After the big lunch, I was full.'],['round and plump','The baby had full, rosy cheeks.'],['rich and deep','The soup had a full, tasty flavor.']]],
+['light',[['not heavy','The backpack was light, so I carried it easily.'],['brightness that lets you see','Turn on the light so we can read.'],['pale in color','She wore a light blue sweater.']]],
+['fair',[['treating everyone the same way','It is not fair to let only one team play.'],['a place with rides, games, and food','We rode the Ferris wheel at the fair.'],['light in color','The baby has fair hair.']]],
+['match',[['a small stick that makes fire','Dad struck a match to light the candle.'],['a game between teams','Our soccer match starts at noon.'],['to go well together','Do these socks match?']]],
+['spring',[['the season after winter','Flowers bloom in spring.'],['a coil of metal that bounces back','The toy has a spring inside.'],['to jump suddenly','The cat will spring onto the couch.']]],
+['point',[['the sharp end of something','The point of the pencil broke.'],['to show with a finger','Please point to the red door.'],['a score in a game','Our team earned one point.']]],
+['ring',[['a circle of jewelry worn on a finger','She wore a gold ring.'],['to make the sound of a bell','Please ring the bell.'],['a circle','The children stood in a ring.']]],
+['bat',[['a flying animal that sleeps upside down','A bat hung from the cave roof.'],['a stick used to hit a ball','He swung the bat.']]],
+['bark',[['the sound a dog makes','The dog began to bark.'],['the outside layer of a tree','The bark of the oak is rough.']]],
+['pitcher',[['a container for pouring liquids','Fill the pitcher with water.'],['the player who throws the ball in baseball','The pitcher threw a fast ball.']]],
+['bank',[['a place that keeps money','Mom went to the bank.'],['the land beside a river','We sat on the river bank.']]],
+['row',[['a line of things side by side','Plant the seeds in a straight row.'],['to move a boat with oars','We will row across the lake.']]],
+['wave',[['a moving ridge of water','A big wave splashed us.'],['to move your hand to say hello','Wave to your grandma.']]],
+['left',[['the opposite of right','Turn left at the corner.'],['went away from a place','The bus left at noon.']]],
+['watch',[['to look at something carefully','Watch the butterfly land.'],['a small clock worn on the wrist','He checked his watch.']]],
+['kind',[['gentle and caring','She is a kind friend.'],['a type or sort','What kind of fruit is this?']]]];
+function ngAllSenses(not){var o=[];NG_MW.forEach(function(e){if(e[0]!==not)e[1].forEach(function(s){o.push(s[0])})});return o}
+RS('l_multi','Multiple-meaning words: pick the right dictionary meaning','📖',['L.3.4.D','L.3.4.A'],['multiple-meaning','multiple meaning','dictionary sense','correct dictionary','which meaning','meanings of a word','glossaries or beginning dictionaries'],
+'Many words have more than one meaning. Ask: what is the word describing in this sentence? Try each meaning in the sentence. Only one makes sense (a box can be full of books, but it cannot feel satisfied).',
+function(UP){var e=P(NG_MW),w=e[0],ss=e[1],s=P(ss),how;
+ if(ss.length>=3&&Math.random()<.35){how='Only one sentence matches the meaning “'+s[0]+'.” Try swapping the meaning into each sentence.';
+  return O('In which sentence does “'+w+'” mean “'+s[0]+'”?',s[1],how,ss.filter(function(x){return x!==s}).map(function(x){return [x[1],'In this sentence “'+w+'” means “'+x[0]+',” not “'+s[0]+'.”']}))}
+ how='Test each meaning in the sentence. In “'+s[1]+'” the meaning “'+s[0]+'” is the one that fits what is being described.';
+ var sib=ss.filter(function(x){return x!==s}).map(function(x){return x[0]}),extra=ngPick(ngAllSenses(w),[],Math.max(0,3-sib.length)),wr=sib.concat(extra).slice(0,3);
+ return O('Read the sentence: “'+s[1]+'” Which meaning of “'+w+'” fits?',s[0],how,wr.map(function(x){return [x,'That meaning does not fit this sentence. Try swapping it in: it would not make sense.']}))});
+
+/* ---------- 8. Similes: which sense? ---------- */
+var NG_SIM=[
+['The tulips were red, tall, and cup-shaped. They stood like little lanterns in the garden.','red, tall, and cup-shaped','sight','smell','Flowers can smell nice, but the text never says anything about smell. It only gives colors and shapes.'],
+['The thunder was loud and deep. It rumbled like a giant drum.','loud, deep, and rumbled','hearing','sight','A drum is something you can see, but the shared words (loud, deep, rumbled) are about sound.'],
+['The candy was sour and tangy, like a bite of a lemon.','sour and tangy','taste','smell','Lemons have a smell, but sour and tangy tell how the candy tastes.'],
+['The blanket was fluffy and warm, like a cloud wrapped around me.','fluffy and warm','touch','sight','You can see clouds, but fluffy and warm tell how the blanket feels.'],
+['The bakery smelled sweet and buttery, like fresh cookies.','smelled sweet and buttery','smell','taste','Cookies taste good, but the text says how the bakery smelled.'],
+['Her voice was soft and tinkling, like tiny bells.','soft and tinkling','hearing','sight','You can see bells, but soft and tinkling are sounds.'],
+['The stars were tiny and bright, like sparkling diamonds.','tiny, bright, and sparkling','sight','touch','Diamonds are hard, but the text only tells how the stars look.'],
+['The sidewalk felt hot and rough, like sandpaper.','felt hot and rough','touch','sight','You can see sandpaper, but felt hot and rough describe touch.'],
+['The smoke smelled thick and burnt, like toast left too long.','smelled thick and burnt','smell','taste','Toast is eaten, but the text says the smoke smelled burnt.'],
+['The punch was sweet and fruity, like a tropical vacation.','sweet and fruity','taste','sight','A vacation is something you picture, but sweet and fruity tell the taste.'],
+['The kitten’s fur was smooth and silky, like warm butter.','smooth and silky','touch','taste','Butter can be tasted, but smooth and silky tell how the fur feels.'],
+['The fireworks were bright and colorful, like flowers in the night sky.','bright and colorful','sight','smell','Flowers have a smell, but bright and colorful tell how the fireworks look.'],
+['The alarm was shrill and piercing, like a screaming bird.','shrill and piercing','hearing','sight','You can see a bird, but shrill and piercing are sounds.']];
+var NG_SENSE={sight:'Sight (how it looks)',hearing:'Hearing (how it sounds)',touch:'Touch (how it feels)',smell:'Smell (how it smells)',taste:'Taste (how it tastes)'};
+var NG_SWORDS={sight:['yellow','bright','sparkling','colorful','shiny','striped'],hearing:['loud','shrill','booming','squeaky','rumbling','tinkling'],touch:['rough','smooth','bumpy','sticky','prickly','slippery'],smell:['stinky','fragrant','musty','smelly','perfumed','stuffy'],taste:['sour','salty','spicy','bitter','tangy','sugary']};
+RS('l_sense','Similes and the senses: which sense is it?','👂',['L.3.5.A'],['sense a simile','appeal to the senses','which sense','sensory','simile','nonliteral meanings','literal and nonliteral'],
+'List the describing words the text gives for BOTH things (yellow, round, golden). Which sense do those words use? Do not guess from the object in the comparison. Only use words that are in the text.',
+function(UP){var r=Math.random();
+ if(r<.7){var e=P(NG_SIM),keys=['sight','hearing','touch','smell','taste'],others=shuf(keys.filter(function(k){return k!==e[2]&&k!==e[3]})).slice(0,2),how='Look at the describing words the text uses: '+e[1]+'. Those words are about '+({sight:'how things look',hearing:'sounds',touch:'how things feel',smell:'smells',taste:'tastes'})[e[2]]+', so the simile appeals to the sense of '+e[2]+'.';
+  return O('Read the lines: “'+e[0]+'” Which sense does this simile help the reader use?',NG_SENSE[e[2]],how,[[NG_SENSE[e[3]],e[4]]].concat(others.map(function(k){return [NG_SENSE[k],'None of the describing words ('+e[1]+') are about '+k+'. '+how]})))}
+ var s=P(['sight','hearing','touch','smell','taste']),w=P(NG_SWORDS[s]),ks=['sight','hearing','touch','smell','taste'].filter(function(k){return k!==s});
+ return O('Which describing word appeals to the sense of '+s+'?',w,'“'+w+'” tells about '+({sight:'how something looks',hearing:'how something sounds',touch:'how something feels',smell:'how something smells',taste:'how something tastes'})[s]+', so it appeals to '+s+'.',ks.slice(0,3).map(function(k){var x=P(NG_SWORDS[k]);return [x,'“'+x+'” appeals to '+k+', not '+s+'.']}))});
+
+/* ---------- 9. Trait words: match actions to a trait ---------- */
+var NG_TR=[
+['Lena','Lena saw a new student eating lunch alone. She carried her tray over, asked the girl about her favorite books, and invited her to play at recess.','friendly',['smart','hungry','shy'],'Lena goes over to the new student, talks with her, and invites her to play. Those actions show she is friendly.','carried her tray over to sit with a new student','social'],
+['Omar','Omar found a wallet on the bus. He checked for a name, took it to the driver, and said, “Someone must be worried.”','honest',['smart','lucky','greedy'],'Omar turns the wallet in and thinks about the owner. Those actions show he is honest.','took a lost wallet to the bus driver','moral'],
+['Tessa','Tessa’s tower fell down three times. Each time she took a deep breath, picked up the blocks, and started again until it stood tall.','determined',['smart','tall','angry'],'Tessa keeps trying after every fall. Those actions show she is determined.','started again each time the tower fell','effort'],
+['Ravi','When the class pet’s cage came open, Ravi stayed calm. He closed the door gently, counted every hamster, and told the teacher what happened.','responsible',['smart','funny','nervous'],'Ravi fixes the problem, checks the pets, and tells the teacher. Those actions show he is responsible.','counted every hamster and told the teacher','moral'],
+['Gus','Gus shared his markers with the whole table, helped Dee pick up the papers she dropped, and held the door for the class.','helpful',['smart','tall','bossy'],'Gus shares, helps, and holds the door. Those actions show he is helpful.','helped a classmate pick up her papers','social'],
+['Mina','Mina stood on the high diving board and looked down. She took a deep breath and jumped anyway.','brave',['smart','wet','silly'],'Mina does something scary even though she is afraid. Those actions show she is brave.','jumped off the high diving board','courage'],
+['Joel','Joel waited for his turn at the water fountain, said “please” and “thank you,” and let the little kids go first.','polite',['smart','thirsty','shy'],'Joel waits, uses kind words, and lets others go first. Those actions show he is polite.','let the little kids go first and said “please”','social'],
+['Hana','Hana saw her little brother struggling with his zipper. She knelt down, showed him a trick, and waited while he tried it himself.','patient',['smart','short','bossy'],'Hana shows him how and then waits while he tries. Those actions show she is patient.','waited while her brother zipped his own jacket','calm'],
+['Zoe','Zoe noticed the class plant drooping. Every morning she gave it water, turned it toward the sun, and checked the soil.','caring',['smart','green','loud'],'Zoe looks after the plant day after day. Those actions show she is caring.','watered the class plant every morning','social'],
+['Kai','Kai had one cookie left. He broke it in half and gave the bigger piece to his sister.','generous',['smart','hungry','greedy'],'Kai gives away the bigger part. Those actions show he is generous.','gave the bigger half of his cookie to his sister','social'],
+['Elena','The lights went out during the storm. Elena did not panic. She took a flashlight, spoke in a quiet voice, and led her little cousins to the hall.','calm',['smart','tall','nervous'],'Elena stays steady and speaks quietly in a scary moment. Those actions show she is calm.','stayed steady and quiet when the lights went out','calm'],
+['Priya','Priya spent the whole weekend practicing her speech. She read it aloud twelve times and fixed every mistake she found.','hardworking',['smart','tired','lazy'],'Priya practices again and again and fixes her mistakes. Those actions show she is hardworking.','practiced her speech twelve times','effort']];
+RS('l_trait','Trait words: match what a character does to who they are','🪞',['L.3.5.B'],['character actions','trait adjective','actions to a trait','matching character','describe people who are friendly or helpful','trait words'],
+'Collect what the character DOES. Then ask: “What kind of person does these things?” Pick the word that matches the actions, not just any nice word.',
+function(UP){var e=P(NG_TR);
+ if(Math.random()<.65){var gp=e[3][0],sf=e[3][1],mis=e[3][2];
+  return O('Read about '+e[0]+': “'+e[1]+'” Which word best describes '+e[0]+', based on what the character does?',e[2],e[4],[[gp,'This is a nice word, but nothing '+e[0]+' does shows it. Match the trait to the actions in the text.'],[sf,'This is a small detail, not a trait shown by the actions. '+e[4]],[mis,'The actions do not show this. '+e[4]]])}
+ var others=ngPick(NG_TR.filter(function(x){return x[6]!==e[6]}).map(function(x){return x[5]+'|'+x[2]}),[],3);
+ return O('Which action shows that a person is '+e[2]+'?',e[5],'Think about who would do this: a '+e[2]+' person '+e[5]+'.',others.map(function(x){var p=x.split('|');return [p[0],'This action shows someone who is '+p[1]+', not '+e[2]+'.']}))});
+
+/* ---------- 10. The 1-1-1 doubling rule ---------- */
+var NG_D1=['chop','tug','hop','run','stop','grab','plan','clap','hug','jog','rub','skip','trim','sit','swim','shop','tap','drag','chat','nod','pat','drop','beg','hum','jam'];
+var NG_D2=['float','rain','seat','boil','clean','wait','look','need','heat','cook','steam','sail','train'];
+var NG_D3=['jump','help','walk','rest','plant','melt','paint','lift','camp','fold','kick'];
+var NG_D4=['snow','mix','play','fix','show','row','enjoy','box','stay'];
+var NG_D5=['wave','smile','bake','hope','use','shine','ride','dance','love','chase','race','joke'];
+var NG_INGONLY=['run','swim','sit','ride','shine'];
+function ngDInfo(base,suf){var cat=NG_D1.indexOf(base)>=0?1:NG_D2.indexOf(base)>=0?2:NG_D3.indexOf(base)>=0?3:NG_D4.indexOf(base)>=0?4:5,l=ngLast(base),good,bad,rule,stem;
+ if(cat===1){good=base+l+suf;bad=[base+suf,base+l+'e'+suf,base+'e'+suf];rule='“'+base+'” has 1 syllable, 1 short vowel, and 1 final consonant (1-1-1), so double the '+l+' before -'+suf+': '+good+'.'}
+ else if(cat===2){good=base+suf;bad=[base+l+suf,base+'e'+suf,base.replace(/([aeiou])([aeiou])/,'$1')+suf];rule='“'+base+'” has two vowels together ('+base.match(/[aeiou]{2}/)[0]+'), so it is NOT 1-1-1. Do not double the '+l+': '+good+'.'}
+ else if(cat===3){good=base+suf;bad=[base+l+suf,base+'e'+suf,base.slice(0,-1)+suf];rule='“'+base+'” ends in two consonants ('+base.slice(-2)+'), so it is NOT 1-1-1. Do not double: '+good+'.'}
+ else if(cat===4){good=base+suf;bad=[base+l+suf,base+'e'+suf,base.slice(0,-1)+suf];rule='We never double the letters w, x, or y. Just add -'+suf+': '+good+'.'}
+ else{stem=base.slice(0,-1);good=stem+suf;bad=[base+suf,stem+ngLast(stem)+suf,base.slice(0,-2)+suf];rule='“'+base+'” ends in a silent e, so drop the e before -'+suf+': '+good+'.'}
+ return {cat:cat,good:good,bad:bad,rule:rule}}
+var NG_DALL=NG_D1.concat(NG_D2,NG_D3,NG_D4,NG_D5);
+RS('l_double','Spelling with -ing and -ed: the 1-1-1 doubling rule','✌️',['L.3.2.E'],['1-1-1','consonant doubling','consonant-doubling','doubling rule','suffixes to base words','adding -ing','adding -ed','conventional spelling'],
+'1-1-1: one syllable, one short vowel, one final consonant → double the last letter (chop → chopping). Two vowels or two consonants at the end? Do not double (float → floating, jump → jumping). Silent e? Drop it (wave → waving).',
+function(UP){var r=Math.random(),base=P(NG_DALL),suf=NG_INGONLY.indexOf(base)>=0?'ing':P(['ing','ed']),inf=ngDInfo(base,suf);
+ if(r<.5){var wrongSpell=Math.random()<.5,shown=wrongSpell?P(inf.bad.slice(0,2)):inf.good,yes='Yes, it is spelled correctly.';
+  if(!wrongSpell)return O('Is “'+shown+'” spelled correctly? (base word: '+base+', add -'+suf+')',yes,inf.rule,inf.bad.map(function(b){return ['No. It should be '+b,'It is already correct. '+inf.rule]}));
+  var oth=inf.bad.filter(function(b){return b!==shown});
+  return O('Is “'+shown+'” spelled correctly? (base word: '+base+', add -'+suf+')','No. It should be '+inf.good,inf.rule,[[yes,'This spelling is not correct. '+inf.rule],['No. It should be '+oth[0],'Not quite. '+inf.rule],['No. It should be '+oth[1],'Not quite. '+inf.rule]])}
+ if(r<.75){return O('Which spelling is correct?',inf.good,inf.rule,ngWr(inf.bad,'Not quite. '+inf.rule))}
+ var d=P(NG_D1),pool=NG_D2.concat(NG_D3,NG_D4),wr=ngPick(pool,[],3),s2=NG_INGONLY.indexOf(d)>=0?'ing':suf;
+ return O('Which word should double its last letter before adding -'+s2+'?',d,ngDInfo(d,s2).rule,wr.map(function(x){return [x,ngDInfo(x,s2).rule]}))});
+
+/* ---------- 11. Regular and irregular past-tense verbs ---------- */
+var NG_VB=[
+['drag','dragged','R',['drug','draged','dragd'],'Yesterday the dog ____ the stick across the yard. (drag)','“Drag” is a regular verb, so add -ed. It is 1-1-1, so double the g: dragged. (“Drug” is how some people say it, but the standard past tense is dragged.)'],
+['hop','hopped','R',['hoped','hopd','hup'],'Last night the bunny ____ across the grass. (hop)','“Hop” is a regular verb. Add -ed and double the p (1-1-1): hopped.'],
+['plan','planned','R',['planed','pland','plant'],'Last week we ____ a surprise party. (plan)','“Plan” is a regular verb. Add -ed and double the n (1-1-1): planned.'],
+['stop','stopped','R',['stoped','stopt','stopd'],'The bus ____ at the corner. (stop)','“Stop” is a regular verb. Add -ed and double the p (1-1-1): stopped.'],
+['walk','walked','R',['walkt','walkd','wolk'],'We ____ to school this morning. (walk)','“Walk” is a regular verb, so just add -ed: walked.'],
+['climb','climbed','R',['clomb','clum','climmed'],'The kids ____ up the big hill. (climb)','“Climb” is a regular verb, so just add -ed: climbed.'],
+['carry','carried','R',['carryed','carred','carrid'],'Mom ____ the groceries inside. (carry)','“Carry” is a regular verb. Change the y to i and add -ed: carried.'],
+['jump','jumped','R',['jumpt','jumpd','jumpted'],'The frog ____ into the pond. (jump)','“Jump” is a regular verb, so just add -ed: jumped.'],
+['wave','waved','R',['waveed','wavd','wove'],'She ____ goodbye to her friends. (wave)','“Wave” is a regular verb ending in e, so just add -d: waved.'],
+['cling','clung','I',['clinged','clang','clunged'],'The baby monkey ____ to its mother. (cling)','“Cling” is an irregular verb. It follows the ing → ung pattern: cling → clung, swing → swung, sting → stung.'],
+['swing','swung','I',['swinged','swang','swunged'],'The kids ____ high on the playground. (swing)','“Swing” is an irregular verb. It follows the ing → ung pattern: swing → swung.'],
+['sting','stung','I',['stinged','stang','stunged'],'A bee ____ my brother on the arm. (sting)','“Sting” is an irregular verb. It follows the ing → ung pattern: sting → stung.'],
+['sink','sank','I',['sinked','sinkt','sunken'],'The toy boat ____ to the bottom of the tub. (sink)','“Sink” is an irregular verb. It changes inside the word: sink → sank.'],
+['ring','rang','I',['ringed','rung','ringd'],'The school bell ____ at noon. (ring)','“Ring” is an irregular verb. It changes inside the word: ring → rang.'],
+['sing','sang','I',['singed','sung','singd'],'Last night the class ____ a funny song. (sing)','“Sing” is an irregular verb. It changes inside the word: sing → sang.'],
+['catch','caught','I',['catched','cought','caughted'],'Yesterday my dad ____ a big fish. (catch)','“Catch” is an irregular verb. It changes in a special way: catch → caught.'],
+['bring','brought','I',['bringed','brung','broughted'],'Maria ____ cookies to the party. (bring)','“Bring” is an irregular verb. It changes in a special way: bring → brought.'],
+['grow','grew','I',['growed','grown','growd'],'The bean plant ____ very tall. (grow)','“Grow” is an irregular verb. It changes inside the word: grow → grew.'],
+['throw','threw','I',['throwed','thrown','throwd'],'She ____ the ball to her friend. (throw)','“Throw” is an irregular verb. It changes inside the word: throw → threw.'],
+['build','built','I',['builded','buildt','bulit'],'The workers ____ a new bridge. (build)','“Build” is an irregular verb. It changes in a special way: build → built.'],
+['dig','dug','I',['digged','dig','diged'],'The puppy ____ a hole in the yard. (dig)','“Dig” is an irregular verb. It changes inside the word: dig → dug.'],
+['swim','swam','I',['swimmed','swum','swimd'],'We ____ in the lake last summer. (swim)','“Swim” is an irregular verb. It changes inside the word: swim → swam.'],
+['fling','flung','I',['flinged','flang','flunged'],'He ____ his jacket on the chair. (fling)','“Fling” is an irregular verb. It follows the ing → ung pattern: fling → flung.'],
+['stick','stuck','I',['sticked','stuk','stucked'],'The sticker ____ to my notebook. (stick)','“Stick” is an irregular verb. It changes inside the word: stick → stuck.'],
+['sweep','swept','I',['sweeped','swepted','swep'],'Dad ____ the porch this morning. (sweep)','“Sweep” is an irregular verb. It changes in a special way: sweep → swept.'],
+['shake','shook','I',['shaked','shaken','shooked'],'The puppy ____ water off its fur. (shake)','“Shake” is an irregular verb. It changes inside the word: shake → shook.'],
+['write','wrote','I',['writed','written','wroted'],'Yesterday I ____ a letter to my aunt. (write)','“Write” is an irregular verb. It changes inside the word: write → wrote.'],
+['eat','ate','I',['eated','eaten','et'],'We ____ pizza for dinner last night. (eat)','“Eat” is an irregular verb. It changes in a special way: eat → ate.']];
+RS('l_pastverb','Regular and irregular past-tense verbs','⏪',['L.3.1.D','L.2.1.D'],['regular and irregular verbs','irregular verbs','regular and irregular','past-tense','past tense','irregular past','form and use regular and irregular verbs'],
+'Regular verbs add -ed (drag → dragged). Irregular verbs change in special ways that you have to learn (cling → clung, sink → sank). How a word sounds when people talk is not always the correct written form.',
+function(UP){var r=Math.random(),e=P(NG_VB);
+ if(r<.5)return O(e[4],e[1],e[5],ngWr(e[3],'Not quite. '+e[5]));
+ if(r<.75){var reg=e[2]==='R';return O('The verb “'+e[0]+'” changes to “'+e[1]+'” in the past. What kind of verb is it?',reg?'a regular verb (adds -ed)':'an irregular verb (changes in a special way)',e[5],[[reg?'an irregular verb (changes in a special way)':'a regular verb (adds -ed)','Not quite. '+e[5]],['a present-tense verb','“'+e[1]+'” tells about the past, not the present.'],['a future-tense verb','“'+e[1]+'” tells about the past, not the future.']])}
+ var irr=shuf(NG_VB.filter(function(x){return x[2]==='I'})).slice(0,3),reg2=shuf(NG_VB.filter(function(x){return x[2]==='R'})).slice(0,2),
+  good=irr.map(function(x){return x[1]}).join(', '),
+  g1=[irr[0][1],irr[1][1],reg2[0][1]].join(', '),g2=[irr[0][1],reg2[0][1],reg2[1][1]].join(', '),g3=[reg2[1][1],irr[1][1],irr[2][1]].join(', ');
+ return O('Which group has only irregular past-tense verbs?',good,'Irregular verbs do not just add -ed. “'+irr.map(function(x){return x[0]+' → '+x[1]}).join(', ')+'” all change in special ways.',[[g1,'“'+reg2[0][1]+'” is a regular verb. It just adds -ed.'],[g2,'“'+reg2[0][1]+'” and “'+reg2[1][1]+'” are regular verbs. They just add -ed.'],[g3,'“'+reg2[1][1]+'” is a regular verb. It just adds -ed.']])});
+
+/* ---------- 12. Quotation marks and commas in dialogue ---------- */
+var NG_SP=['Mia','Ben','Dad','Mrs. Clark','Ava','Max','Grandpa','Nora','Priya','Mr. Lopez'];
+var NG_QS=['I cannot find my other shoe.','Let’s go to the park.','Dinner is almost ready.','We won the game today.','It is time for bed.','I found a shell on the beach.','The bus is late today.','My shoes are wet.'];
+var NG_QQ=['Can I have a turn?','Where is my coat?','What time is it?','Are we there yet?','Did you see that bird?'];
+var NG_QE=['Watch out!','We did it!','Look at that rainbow!','That was amazing!'];
+RS('l_dialogue','Quotation marks and commas in dialogue','💬',['L.3.2.C'],['quotation marks','dialogue','commas in dialogue','direct speech','speaker tag','spoken words','use commas and quotation marks'],
+'Put quotation marks around ONLY the exact words a character says. The speaker tag (Hillary responded) stays outside. The comma or end mark that touches the spoken words goes INSIDE the closing quotation marks.',
+function(UP){var r=Math.random(),sp=P(NG_SP),kind=P(['s','s','q','e']),q,vb,end;
+ if(kind==='s'){q=P(NG_QS);vb=P(['said','replied','whispered','answered','added','explained'])}
+ else if(kind==='q'){q=P(NG_QQ);vb=P(['asked','wondered'])}
+ else{q=P(NG_QE);vb=P(['shouted','cheered','yelled'])}
+ end=q.slice(-1);var qn=q.slice(0,-1),words=qn.split(' '),half=words.slice(0,Math.max(2,Math.floor(words.length/2))).join(' '),rest=words.slice(Math.max(2,Math.floor(words.length/2))).join(' ');
+ var inner=kind==='s'?qn+',':q,tag=sp+' '+vb;
+ if(r<.4){var how='The spoken words are “'+q+'” Only those words go inside the quotation marks. After the speaker tag, put a comma. The end mark goes inside the closing quotation marks.';
+  var good=tag+', “'+q+'”',pool=[['“'+tag+',” '+q,'This puts the quotation marks around the speaker tag, not the spoken words.'],['“'+tag+', '+q+'”','This puts quotation marks around the whole sentence. Only the spoken words go inside.'],['“'+tag+', '+half+'” '+rest+end,'This splits the spoken words. All of the spoken words belong together inside one set of quotation marks.'],[tag+' “'+q+'”','There needs to be a comma after the speaker tag.'],[tag+', '+q,'The spoken words need quotation marks.'],[tag+', “'+qn+'”'+end,'The end mark belongs inside the closing quotation marks.']];
+  return O('Which sentence is punctuated correctly?',good,how,shuf(pool).slice(0,3))}
+ if(r<.65){var how2='The speaker’s exact words are “'+q+'” The speaker tag “'+tag+'” stays outside the quotation marks.';
+  return O('Which part should go inside quotation marks? '+tag+', '+q,q,how2,[[tag,'This is the speaker tag. It tells who is talking, so it stays outside.'],[tag+' '+q,'This is the whole sentence. Only the spoken words go inside.'],[half,'This is only part of the spoken words. All of them go inside the quotation marks.']])}
+ if(r<.85){var how3='When the speaker tag comes after the quote, end the quote with a comma (or ? or !) INSIDE the closing quotation marks. The tag begins with a small letter.';
+  var good3='“'+inner+'” '+vb+' '+sp+'.';
+  var p3=kind==='s'?[['“'+qn+'”, '+vb+' '+sp+'.','The comma belongs inside the closing quotation marks.'],['“'+q+'” '+vb+' '+sp+'.','A statement followed by a speaker tag ends with a comma, not a period.'],['“'+qn+'” '+vb+' '+sp+'.','The quote needs a comma inside the closing quotation marks.'],['“'+inner+'” “'+vb+' '+sp+'.”','The speaker tag is not spoken, so it stays outside the quotation marks.'],[inner+' '+vb+' '+sp+'.','The spoken words need quotation marks.']]:
+   [['“'+qn+'” '+vb+' '+sp+'.','The quote needs its question mark or exclamation point inside the quotation marks.'],['“'+inner+'” '+cap(vb)+' '+sp+'.','The speaker tag starts with a small letter after a quote.'],['“'+inner+'” “'+vb+' '+sp+'.”','The speaker tag is not spoken, so it stays outside the quotation marks.'],[inner+' '+vb+' '+sp+'.','The spoken words need quotation marks.']];
+  return O('Which sentence is punctuated correctly?',good3,how3,shuf(p3).slice(0,3))}
+ if(kind!=='s'){var how5='The spoken words are “'+q+'” Only those go inside the quotation marks, and the end mark stays inside.';return O('Which sentence is punctuated correctly?',tag+', “'+q+'”',how5,[[tag+' “'+q+'”','There needs to be a comma after the speaker tag.'],[tag+', '+q,'The spoken words need quotation marks.'],[tag+', “'+qn+'”'+end,'The end mark belongs inside the closing quotation marks.']])}
+ var how4='When the speaker tag comes after the quote, the comma goes INSIDE the closing quotation marks, before the tag.';
+ return O('Which sentence puts the comma in the right place?','“'+qn+',” '+vb+' '+sp+'.',how4,[['“'+qn+'”, '+vb+' '+sp+'.','The comma belongs inside the closing quotation marks.'],['“'+qn+'” '+vb+', '+sp+'.','There should not be a comma between the verb and the speaker’s name.'],['“'+qn+',” '+vb+', '+sp+'.','There should not be a comma between the verb and the speaker’s name.']])});
+
+/* ---------- 13. Precise word choice and vocabulary ---------- */
+var NG_PV=[
+['The ships sailed slowly along the rocky ____ of the country, past many small towns.','coast','edge','pencil','whisper','“Coast” means the land along the sea. It is more exact than “edge,” which could mean the edge of anything.'],
+['The fishing boat stayed safe in the ____ during the storm.','harbor','place','forest','kitchen','A harbor is a protected place on the water where boats stay safe. “Place” is too general.'],
+['The goat climbed the steep, rocky ____ above the ocean.','cliff','side','spoon','puddle','A cliff is a high, steep wall of rock. “Side” is too general.'],
+['A stream flowed through the green ____ between two mountains.','valley','area','roof','sandwich','A valley is low land between hills or mountains. “Area” is too general.'],
+['The tired hikers ____ slowly up the long hill.','trudged','went','giggled','sparkled','“Trudged” means walked slowly with heavy steps, which fits tired hikers. “Went” is too general.'],
+['The baby ____ her blanket and would not let go.','clutched','had','sneezed','painted','“Clutched” means held on tightly. “Had” is too general.'],
+['The soup tasted ____, so I added a little salt.','bland','bad','loud','round','“Bland” means having very little flavor. “Bad” is too general.'],
+['She was ____ when she won, and she jumped up and down with joy.','thrilled','okay','sleepy','careful','“Thrilled” means very happy and excited. “Okay” is too weak.'],
+['The lemonade was so ____ that it made my mouth pucker.','sour','nice','heavy','quiet','“Sour” means having a sharp, tart taste. “Nice” is too general.'],
+['The kitten ____ quietly across the floor, hoping not to be seen.','crept','went','painted','shouted','“Crept” means moved slowly and quietly. “Went” is too general.'],
+['The scientist ____ the leaf with a magnifying glass.','examined','looked','ate','tied','“Examined” means looked at very closely. “Looked” is too general.'],
+['The stream was so ____ that we could see every pebble on the bottom.','clear','nice','sleepy','round','“Clear” means easy to see through. “Nice” is too general.']];
+var NG_PD=[['coast','the land along the sea'],['harbor','a safe place on the water where boats can stay'],['cliff','a high, steep wall of rock'],['valley','low land between hills or mountains'],['trudge','to walk slowly with heavy steps'],['clutch','to hold on tightly'],['bland','having very little flavor'],['thrilled','very happy and excited'],['island','land with water all around it'],['peninsula','land with water on three sides'],['creep','to move slowly and quietly'],['examine','to look at something very closely']];
+RS('l_precise','Precise word choice and vocabulary','🎯',['L.3.6'],['precise vocabulary','precise word','word choice','grade-appropriate','acquire and use accurately','general academic','landform words'],
+'Pick the most exact word, not just a word that kind of fits. A general word like “edge,” “place,” or “went” is weaker than a precise word like “coast,” “harbor,” or “trudged.”',
+function(UP){var r=Math.random();
+ if(r<.55){var e=P(NG_PV);return O('Which word best completes the sentence? “'+e[0]+'”',e[1],e[5],[[e[2],'This word could fit, but it is too general. '+e[5]],[e[3],'This word does not make sense in the sentence.'],[e[4],'This word does not make sense in the sentence.']])}
+ var d=P(NG_PD),wr=ngPick(NG_PD.map(function(x){return x[1]}),[d[1]],3);
+ return O('What does the word “'+d[0]+'” mean?',d[1],'“'+d[0]+'” means '+d[1]+'.',wr.map(function(x){return [x,'That is not what “'+d[0]+'” means. “'+d[0]+'” means '+d[1]+'.']}))});
+
+/* ---------- route the two shared standards to the new practice ---------- */
+(function(){var rp=SK.filter(function(s){return s.id==='r_parts'})[0],rv=SK.filter(function(s){return s.id==='r_vocab'})[0],nk=SK.filter(function(s){return s.id==='l_ness'})[0];
+ if(rp&&rp.codes)rp.codes=rp.codes.filter(function(c){return c!=='L.3.4.B'});
+ if(rv&&rv.codes)rv.codes=rv.codes.filter(function(c){return c!=='L.3.6'});
+ if(nk&&rp&&rp.gen){var og=rp.gen,own=nk.gen;nk.gen=function(UP){return Math.random()<.85?own(UP):og(UP)}}})();
+
 var SKI={};SK.forEach(function(s,i){s.i=i;SKI[s.id]=s});
 var NQ=10,XPMAX=25,UPBAND=0;
 var DB={roster:ld('sq_roster2',[]),prog:ld('sq_prog2',{}),done:ld('sq_done2',{}),base:ld('sq_base',''),seen:ld('sq_seen',{}),last:ld('sq_last2',''),mute:ld('sq_mute',false),read:ld('sq_read',null),lastq:ld('sq_lastq',''),outbox:ld('sq_outbox',[])};
@@ -2982,7 +3308,7 @@ function parseLoose(txt){
   if(!cur.desc)cur.desc=l});
  out.forEach(function(it){if(!it.m)it.m=1});out.noStatus=!any;return out}
 function parseTopics(txt){var lower=String(txt).toLowerCase(),sc=[];SK.forEach(function(s){var q=0;(s.kw||[]).forEach(function(k){if(k.length>=5&&lower.indexOf(k)>=0)q+=k.length});if(q>=9)sc.push({s:s,q:q})});
- sc.sort(function(a,b){return b.q-a.q});return sc.slice(0,6).map(function(x){return {code:'Topic match',st:'Watch',m:1,desc:x.s.name,cause:'',assigned:'',sid:x.s.id,fb:true}})}
+ sc.sort(function(a,b){return b.q-a.q});return sc.slice(0,12).map(function(x){return {code:'Topic match',st:'Watch',m:1,desc:x.s.name,cause:'',assigned:'',sid:x.s.id,fb:true}})}
 function parseReport(txt){var o=parseStrict(txt);if(o.length)return o;return parseLoose(txt)}
 function newDraft(){DRAFT.n='';DRAFT.l='';DRAFT.t='';TMP=null;render();window.scrollTo(0,0)}
 var MATHRE=/\b(number|numbers|fraction|digit|multipl|divid|area|perimeter|angle|shape|quadrilateral|rhombus|liquid|weight|capacity|graph|data|equation|equations|expression|expressions|equivalent|algebra|algebraic|variable|inequalit|ratio|percent|rate|integer|proportion|coordinate|slope|function|linear|probability|triangle|circle|exponent|round|estimate|measure|volume|decimal|sum|product|coins|bills)/i,READRE=/\b(text|passage|read|reading|author|story|stories|poem|drama|source|sources|research|inquiry|vocabulary|sentence|word|words|question|questions|annotat|notetaking|freewrit)/i;
